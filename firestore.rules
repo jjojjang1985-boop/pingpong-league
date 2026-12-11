@@ -1,0 +1,48 @@
+rules_version = '2';
+// 탁구 리그 기록 — Firestore 보안 규칙
+// 소유자 이메일은 isOwner() 안에 있습니다. config.js 의 ownerEmail 과 같아야 합니다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email.lower(); }
+    function isOwner() { return signedIn() && me() == 'jjojjang1985@gmail.com'; }
+    function memberPath() { return /databases/$(database)/documents/members/$(me()); }
+    function role() { return signedIn() && exists(memberPath()) ? get(memberPath()).data.role : ''; }
+    function isAdmin() { return isOwner() || role() == 'admin'; }
+    function isEditor() { return isAdmin() || role() == 'editor'; }
+    function isViewer() { return isEditor() || role() == 'viewer'; }
+    function settings() { return /databases/$(database)/documents/config/settings; }
+    function isPublic() { return exists(settings()) && get(settings()).data.publicRead == true; }
+
+    // 대회 기록 (남자부 men, 여자부 women)
+    match /divisions/{div} {
+      allow read: if isPublic() || isViewer();
+      allow write: if isEditor()
+        && div in ['men', 'women']
+        && request.resource.data.keys().hasOnly(['json', 'updatedAt', 'by'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 900000;
+    }
+
+    // 멤버 목록: 관리자만 보고 고칠 수 있고, 본인은 자기 권한만 확인할 수 있음
+    match /members/{email} {
+      allow read: if isAdmin() || (signedIn() && me() == email);
+      allow create, update: if isAdmin()
+        && request.resource.data.role in ['admin', 'editor', 'viewer'];
+      allow delete: if isAdmin();
+    }
+
+    // 공개 보기 설정
+    match /config/settings {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['publicRead'])
+        && request.resource.data.publicRead is bool;
+    }
+
+    // 그 밖의 모든 경로는 차단
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
