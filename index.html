@@ -110,11 +110,11 @@ body.gated .app-only{display:none!important}body:not(.gated) #gate{display:none}
 .sch{border-top:1px solid var(--rule)}.sch h2{font-size:32px;margin-bottom:6px}
 .sctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0 18px;font-size:15px}
 .sctl label{display:flex;align-items:center;gap:8px;white-space:nowrap}.sctl select,.sctl input[type=time]{width:auto;min-height:40px}
-.sl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--rule)}
+.sl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:14px;padding:6px 0;align-items:center;border-top:1px solid var(--rule)}
 .sl .tm{font:400 26px/1 "Black Han Sans","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}.sl .tm small{display:block;font:500 13px "Noto Sans KR";color:var(--mut);margin-top:6px}
 .sl.nx .tm{color:var(--ball)}.sl.nx{background:linear-gradient(90deg,color-mix(in srgb,var(--ball) 10%,transparent),transparent 60%)}
-.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
-.sm2{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:left;padding:8px 12px;border:2px solid var(--tbl);border-radius:10px;background:var(--bg);min-height:52px;width:100%}
+.ms{display:grid;max-width:560px}
+.sm2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:left;padding:8px 12px;border:2px solid var(--tbl);border-radius:10px;background:var(--bg);min-height:52px;width:100%}
 .sm2:disabled{cursor:default}.sm2 .tb{font-size:12px;color:#fff;background:var(--tbl);border-radius:6px;padding:2px 7px;white-space:nowrap}
 .sm2 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sm2 b:last-child{text-align:right}
 .sm2 .vs{font-variant-numeric:tabular-nums;font-weight:700;text-align:center;min-width:3em}.sm2 .vs small{display:block;font-size:11px;font-weight:500;color:var(--mut)}
@@ -122,13 +122,9 @@ body.gated .app-only{display:none!important}body:not(.gated) #gate{display:none}
 .ph{margin:22px 0 4px;font-size:18px;color:var(--tbl)}
 </style>
 <section class="sch band app-only"><div class="wrap">
-  <h2>경기 일정</h2>
-  <p class="mut sm" style="margin:0">풀리그 순서를 자동으로 짭니다. 한 선수가 연달아 경기하지 않도록 직전 회차에 뛴 선수는 다음 회차에 쉽니다. 그래서 탁구대가 비는 회차가 생길 수 있으니, 시간이 너무 길면 '연속 경기 금지'를 끄세요. 경기를 누르면 바로 결과를 입력할 수 있습니다.</p>
+  <h2>경기 순서</h2>
+  <p class="mut sm" style="margin:0">한 선수가 연달아 경기하지 않도록 순서를 짰습니다. 위에서부터 차례로 진행하면 되고, 탁구대가 여러 대면 바로 이어지는 경기끼리는 선수가 겹치지 않으니 동시에 진행해도 됩니다. 경기를 누르면 결과를 입력할 수 있습니다.</p>
   <div class="sctl">
-    <label>탁구대 <select id="scT"><option value="1">1대</option><option value="2">2대</option><option value="3">3대</option><option value="4">4대</option><option value="5">5대</option><option value="6">6대</option><option value="7">7대</option><option value="8">8대</option></select></label>
-    <label>시작 <input type="time" id="scS" step="300"></label>
-    <label>경기당 <select id="scM"><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>40</option></select>분</label>
-    <label><input type="checkbox" id="scR"> 연속 경기 금지</label>
     <label><input type="checkbox" id="scL"> 남은 경기만 보기</label>
   </div>
   <p id="scI" class="sm" style="margin:-6px 0 10px;font-weight:500"></p>
@@ -274,7 +270,7 @@ input[type=number]{text-align:center;min-height:44px}
   </div>
   <div class="df"><button type="button" id="mbX">닫기</button></div>
 </form></dialog>
-<footer class="band mut sm" style="padding-top:0">앱 버전 2026-12-13 v8</footer>
+<footer class="band mut sm" style="padding-top:0">앱 버전 2026-12-13 v9</footer>
 <div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;display:none;z-index:9"></div>
 
 <script>
@@ -403,7 +399,7 @@ function rr(ids){const a=ids.slice();if(a.length%2)a.push(null);const n=a.length
   for(let r=0;r<n-1;r++){const ms=[];for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x&&y)ms.push(r%2?[y,x]:[x,y])}out.push(ms);a.splice(1,0,a.pop())}return out}
 const scOf=d=>({tables:2,start:'10:00',mins:20,rest:true,...(d.sched||{})});
 function schedule(){
-  const d=D(),sc=scOf(d),T=Math.max(1,+sc.tables||1);
+  const d=D(),sc=scOf(d),T=1;
   const gr=GS().map(g=>({g,rounds:rr(d.groups[g].map(p=>p.id))}));
   const maxR=Math.max(0,...gr.map(x=>x.rounds.length)),q=[];
   for(let r=0;r<maxR;r++)for(const x of gr)for(const m of(x.rounds[r]||[]))q.push({kind:'g',g:x.g,a:m[0],b:m[1]});
@@ -417,7 +413,7 @@ function schedule(){
       if(!cur.length)pick(cur,busy,()=>true);
       cur.forEach(m=>{if(prev.has(m.a))cons++;if(prev.has(m.b))cons++});out.push({ph:'g',ms:cur});prev=busy}
     return{out,cons}};
-  let best=null;if(sc.rest===false)best=build(T);else for(let c=T;c>=1;c--){const r=build(c);if(!best||r.cons<best.cons||(r.cons===best.cons&&r.out.length<best.out.length))best=r;if(best.cons===0&&c<T)break}
+  let best=null;for(let c=T;c>=1;c--){const r=build(c);if(!best||r.cons<best.cons||(r.cons===best.cons&&r.out.length<best.out.length))best=r;if(best.cons===0&&c<T)break}
   const slots=best?best.out:[],gcons=best?best.cons:0,gslots=slots.length;
   const B=bracket();
   B.rounds.forEach((ms,r)=>{const last=r===B.R-1,rn=last?'결승':rname(B.P>>r);
@@ -428,27 +424,24 @@ function schedule(){
 const fin=m=>m.kind==='g'?!!res(D().m[key(m.a,m.b)],D().bestOf):!!(m.p[0].id&&m.p[1].id&&res(koRec(m.k,m.p),D().bestOf));
 function hhmm(start,add){const [h,mi]=String(start||'10:00').split(':').map(Number);let t=(h||0)*60+(mi||0)+add;t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 function renderSched(){
-  const d=D(),{slots,sc,gcons,gslots}=schedule();$('#scR').checked=sc.rest!==false;$('#scR').disabled=ro();
-  $('#scT').value=sc.tables;$('#scS').value=sc.start;$('#scM').value=sc.mins;$('#scL').checked=leftOnly;
-  ['#scT','#scS','#scM'].forEach(x=>$(x).disabled=ro());
+  const d=D(),{slots,sc,gcons,gslots}=schedule();
+  $('#scL').checked=leftOnly;
   if(!slots.length){$('#scI').textContent='';$('#sched').innerHTML='<p class="mut">선수를 등록하면 일정이 만들어집니다.</p>';return}
-  const mm=+sc.mins||20;$('#scI').textContent=`${single()?'리그전':'조별리그'} ${gslots}회차 · ${hhmm(sc.start,gslots*mm)} 종료 예정 · 본선까지 ${hhmm(sc.start,slots.length*mm)} · 연속 경기 ${gcons?gcons+'번 (인원상 피할 수 없음)':'없음'}`;
+  $('#scI').textContent=`총 ${slots.length}경기 (${single()?'리그':'조별리그'} ${gslots} · 본선 ${slots.length-gslots}) · 연속 경기 ${gcons?gcons+'번 (인원상 피할 수 없음)':'없음'}`;
   const nx=slots.findIndex(s=>s.ms.some(m=>!fin(m)));let h='',lastPh='';
   slots.forEach((s,i)=>{
     const done=s.ms.every(fin);if(leftOnly&&done)return;
     const phT=s.ph==='g'?(single()?'리그전':'조별리그'):s.rn;
     if(phT!==lastPh){h+=`<h3 class="ph">${phT}</h3>`;lastPh=phT}
-    h+=`<div class="sl ${i===nx?'nx':''}"><div class="tm">${hhmm(sc.start,i*(+sc.mins||20))}<small>${i+1}회차${i===nx?' · 지금':''}</small></div><div class="ms">${s.ms.map((m,t)=>{
+    h+=`<div class="sl ${i===nx?'nx':''}"><div class="tm">${i+1}<small>${i===nx?'다음 경기':'번째'}</small></div><div class="ms">${s.ms.map((m,t)=>{
       if(leftOnly&&fin(m))return'';
       if(m.kind==='g'){const r=res(d.m[key(m.a,m.b)],d.bestOf),o=r&&d.m[key(m.a,m.b)].p1===m.a?0:1,sa=r?r.s[o]:'',sb=r?r.s[1-o]:'',wa=r&&r.win===o;
-        return`<button class="sm2 ${r?'fin':''}" data-sg="${m.g}" data-a="${m.a}" data-b="${m.b}" ${ro()?'disabled':''}><span class="tb">${t+1}번</span><b class="${r&&wa?'w':''}">${esc(nm(m.a))}</b><span class="vs">${r?`${sa}:${sb}`:'vs'}<small>${single()?'리그':m.g+'조'}</small></span><b class="${r&&!wa?'w':''}">${esc(nm(m.b))}</b></button>`}
+        return`<button class="sm2 ${r?'fin':''}" data-sg="${m.g}" data-a="${m.a}" data-b="${m.b}" ${ro()?'disabled':''}><b class="${r&&wa?'w':''}">${esc(nm(m.a))}</b><span class="vs">${r?`${sa}:${sb}`:'vs'}<small>${single()?'리그':m.g+'조'}</small></span><b class="${r&&!wa?'w':''}">${esc(nm(m.b))}</b></button>`}
       const ok=m.p[0].id&&m.p[1].id,r=ok?res(koRec(m.k,m.p),d.bestOf):null,nmP=x=>x.id?esc(nm(x.id)):esc(x.label);
-      return`<button class="sm2 ${r?'fin':''}" data-ko="${m.k}" ${ok&&!ro()?'':'disabled'}><span class="tb">${t+1}번</span><b class="${ok?(r&&r.win===0?'w':''):'tbd'}">${nmP(m.p[0])}</b><span class="vs">${r?`${r.s[0]}:${r.s[1]}`:'vs'}<small>${m.t}</small></span><b class="${ok?(r&&r.win===1?'w':''):'tbd'}">${nmP(m.p[1])}</b></button>`}).join('')}</div></div>`});
+      return`<button class="sm2 ${r?'fin':''}" data-ko="${m.k}" ${ok&&!ro()?'':'disabled'}><b class="${ok?(r&&r.win===0?'w':''):'tbd'}">${nmP(m.p[0])}</b><span class="vs">${r?`${r.s[0]}:${r.s[1]}`:'vs'}<small>${m.t}</small></span><b class="${ok?(r&&r.win===1?'w':''):'tbd'}">${nmP(m.p[1])}</b></button>`}).join('')}</div></div>`});
   $('#sched').innerHTML=h||'<p class="mut">남은 경기가 없습니다.</p>'}
 const setSc=(k,v)=>{if(ro())return;const d=D();d.sched={...scOf(d),[k]:v};commit()};
-$('#scT').onchange=e=>setSc('tables',+e.target.value);$('#scS').onchange=e=>{if(e.target.value)setSc('start',e.target.value)};$('#scM').onchange=e=>setSc('mins',+e.target.value);
 $('#scL').onchange=e=>{leftOnly=e.target.checked;renderSched()};
-$('#scR').onchange=e=>setSc('rest',e.target.checked);
 $('#sched').addEventListener('click',e=>{if(ro())return;const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.ko)openKO(b.dataset.ko,b.querySelector('.vs small').textContent);else openGM(b.dataset.sg,b.dataset.a,b.dataset.b)});
 function openGM(g,a,c){const d=D(),k=key(a,c);openMatch(single()?'리그 경기':`${g}조 경기`,`${DIVS[cur]} ${single()?'전체 리그':'조별리그'}`,[a,c],orient(d.m[k],a),r=>{d.m[k]={p1:a,p2:c,...r}},()=>{delete d.m[k]})}
@@ -646,7 +639,7 @@ function commit(){render();if(ro()||!store)return;
   store.save(cur,JSON.parse(JSON.stringify(data[cur]))).catch(e=>toast('저장하지 못했습니다: '+(e&&e.code||'권한 확인')))}
 try{const t=localStorage.getItem('tt_tab');if(t&&DIVS[t])cur=t}catch(_){}
 render();
-$('#bBak').onclick=()=>{$('#kT').value=JSON.stringify({app:'tt-league',ver:'2026-12-13 v8',data});$('#kW').textContent='';$('#dk').showModal()};
+$('#bBak').onclick=()=>{$('#kT').value=JSON.stringify({app:'tt-league',ver:'2026-12-13 v9',data});$('#kW').textContent='';$('#dk').showModal()};
 $('#kX').onclick=()=>$('#dk').close();
 $('#kC').onclick=async()=>{try{await navigator.clipboard.writeText($('#kT').value);toast('백업 데이터를 복사했습니다')}catch(_){$('#kT').select();toast('글자를 선택했습니다. 직접 복사해 주세요')}};
 $('#kL').onclick=()=>{const b=$('#kL');let o;try{o=JSON.parse($('#kT').value)}catch(_){$('#kW').textContent='백업 데이터 형식이 아닙니다.';return}
