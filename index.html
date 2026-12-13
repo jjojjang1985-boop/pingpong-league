@@ -8,7 +8,7 @@
 <meta name="x-search" content="탁구 리그전 결과 기록 앱입니다. 남자부와 여자부를 나눠 A조·B조 풀리그 경기 결과를 세트·점수로 입력하면 순위표가 자동으로 계산되고, 각 조 2위까지 4강 토너먼트 대진이 채워집니다. 승점, 승자승, 세트득실률, 점수득실률, 추첨 순의 동률 처리 규칙이 적용됩니다. 탁구대처럼 짙은 파란색 바탕에 흰 선, 주황색 공 색을 쓴 대진표와 순위표 화면입니다.">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 동호회 대회 본부석의 기록지 — 또렷하고 실용적.
    IDEA: 탁구대 위에 그린 풀리그 대진표(크로스 테이블).
@@ -19,7 +19,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
 .band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 16px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .hd .tools{justify-content:flex-start;align-items:center}.hd .tools label{white-space:nowrap}
 </style>
 <header class="hd band"><div class="wrap">
-  <div><h1>탁구 리그 기록<i></i></h1><p>조별리그 또는 전체 리그 → 본선 토너먼트</p></div>
+  <div class="brand"><span class="mslot"><svg class="masc" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><g class="bob"><circle cx="56" cy="58" r="40" fill="#FFA552"/><circle cx="44" cy="44" r="12" fill="#FFD3A8" opacity=".7"/><circle cx="44" cy="58" r="5" fill="#3b2a20"/><circle cx="70" cy="58" r="5" fill="#3b2a20"/><circle cx="45.5" cy="56.5" r="1.6" fill="#fff"/><circle cx="71.5" cy="56.5" r="1.6" fill="#fff"/><path d="M50 70q7 7 14 0" stroke="#3b2a20" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="70" rx="6" ry="4" fill="#FF8FAB" opacity=".8"/><ellipse cx="78" cy="70" rx="6" ry="4" fill="#FF8FAB" opacity=".8"/><g transform="rotate(25 98 40)"><rect x="95" y="52" width="7" height="20" rx="3.5" fill="#b9874f"/><ellipse cx="98.5" cy="38" rx="16" ry="18" fill="#FF6B6B"/><ellipse cx="94" cy="32" rx="6" ry="7" fill="#fff" opacity=".25"/></g></g></svg></span><div><h1>탁구 리그 기록</h1><p>조별리그 또는 전체 리그 → 본선 토너먼트</p></div></div>
   <div style="display:grid;gap:10px;justify-items:end"><div id="auth" class="sm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end"></div><div class="tabs" role="tablist"><button role="tab" data-d="men" aria-selected="true">남자부</button><button role="tab" data-d="women" aria-selected="false">여자부</button></div></div>
 </div><div class="wrap tools app-only"><button id="bDraw" style="background:var(--ball);border-color:var(--ball);font-weight:700">조 추첨</button><button id="bPlayers">선수 등록·수정</button><button id="bCopy">결과 복사</button><button id="bBak">백업·불러오기</button><label class="sm" style="display:flex;align-items:center;gap:8px">대회 방식 <select id="fmt" style="min-height:40px;border-radius:8px;font-size:16px"><option value="groups">조별리그 → 각 조 2위</option><option value="single">전체 리그 → 상위 4명</option></select></label><label class="sm" style="display:flex;align-items:center;gap:8px">경기 방식 <select id="bestOf" style="min-height:40px;border-radius:8px;font-size:16px"><option value="3">3판 2선승</option><option value="5">5판 3선승</option><option value="7">7판 4선승</option></select></label><span id="sync"></span></div></header>
 
@@ -69,7 +69,7 @@ table{border-collapse:collapse;width:100%}
 .st th{font-size:13px;color:var(--mut);font-weight:500;text-align:right;padding:6px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
 .st td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
 .st th:nth-child(2),.st td:nth-child(2),.st th:last-child,.st td:last-child{text-align:left}
-.st .rk{font-family:"Black Han Sans";font-size:20px;text-align:center}
+.st .rk{font-family:"Jua","Noto Sans KR",sans-serif;font-size:20px;text-align:center}
 .st tr.q td{background:var(--tbl2)}.st tr.q .rk{color:var(--tbl)}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--card);border:1px solid var(--rule);color:var(--mut)}
 .tag.q{background:var(--ball);border-color:var(--ball);color:#fff}
@@ -104,14 +104,14 @@ body.gated .app-only{display:none!important}body:not(.gated) #gate{display:none}
 .mt .r.tbd{color:var(--mut)}
 .mt.bye{border-style:dashed;opacity:.7}
 .pod{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.pod div{padding:10px 16px;border-radius:10px;background:var(--bg);border:1px solid var(--rule)}.pod b{font-family:"Black Han Sans";font-weight:400;margin-right:8px;color:var(--ball)}
+.pod div{padding:10px 16px;border-radius:10px;background:var(--bg);border:1px solid var(--rule)}.pod b{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;margin-right:8px;color:var(--ball)}
 </style>
 <style>
 .sch{border-top:1px solid var(--rule)}.sch h2{font-size:32px;margin-bottom:6px}
 .sctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0 18px;font-size:15px}
 .sctl label{display:flex;align-items:center;gap:8px;white-space:nowrap}.sctl select,.sctl input[type=time]{width:auto;min-height:40px}
 .sl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:14px;padding:6px 0;align-items:center;border-top:1px solid var(--rule)}
-.sl .tm{font:400 26px/1 "Black Han Sans","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}.sl .tm small{display:block;font:500 13px "Noto Sans KR";color:var(--mut);margin-top:6px}
+.sl .tm{font:400 26px/1 "Jua","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}.sl .tm small{display:block;font:500 13px "Noto Sans KR";color:var(--mut);margin-top:6px}
 .sl.nx .tm{color:var(--ball)}.sl.nx{background:linear-gradient(90deg,color-mix(in srgb,var(--ball) 10%,transparent),transparent 60%)}
 .ms{display:grid;max-width:560px}
 .sm2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:left;padding:8px 12px;border:2px solid var(--tbl);border-radius:10px;background:var(--bg);min-height:52px;width:100%}
@@ -216,14 +216,14 @@ input[type=number]{text-align:center;min-height:44px}
 .drum.go .ball{animation:jig .18s ease-in-out infinite alternate}
 @keyframes jig{to{transform:translate(3px,-4px)}}
 .slot{width:100%;min-height:92px;border-radius:14px;background:var(--card);border:2px solid var(--rule);display:grid;place-items:center;text-align:center;padding:8px}
-.slot b{font-family:"Black Han Sans";font-weight:400;font-size:34px;line-height:1.1}
+.slot b{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;font-size:34px;line-height:1.1}
 .slot small{display:block;color:var(--mut);font-size:14px}
 .slot.hit{border-color:var(--ball);animation:hit .5s}
 @keyframes hit{30%{transform:scale(1.07)}}
 .gcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .gc{border:2px solid var(--tbl);border-radius:12px;overflow:hidden;min-height:120px;transition:box-shadow .3s}
 .gc.lit{box-shadow:0 0 0 4px var(--ball)}
-.gc h4{margin:0;background:var(--tbl);color:#fff;font:400 18px "Black Han Sans";padding:6px 10px}
+.gc h4{margin:0;background:var(--tbl);color:#fff;font:400 18px "Jua","Noto Sans KR",sans-serif;padding:6px 10px}
 .gc ol{margin:0;padding:6px 10px 8px 28px;font-size:15px}.gc li{padding:3px 0}
 .gc li.new{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}.gc li.sd{font-weight:700}
 @keyframes pop{from{transform:translateY(-14px) scale(.6);opacity:0;color:var(--ball)}to{transform:none;opacity:1}}
@@ -270,9 +270,95 @@ input[type=number]{text-align:center;min-height:44px}
   </div>
   <div class="df"><button type="button" id="mbX">닫기</button></div>
 </form></dialog>
-<footer class="band mut sm" style="padding-top:0">앱 버전 2026-12-13 v9</footer>
+<footer class="band mut sm" style="padding-top:0">앱 버전 2026-12-13 v10</footer>
 <div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;display:none;z-index:9"></div>
 
+<style>
+/* ===== 귀여운 테마 (v10) =====
+   VOICE: 동네 탁구 동호회 단톡방처럼 다정하고 말랑하게.
+   IDEA: 파스텔 탁구대 위에서 굴러다니는 동글동글한 탁구공 친구.
+   COLOUR and TYPE: 하늘색 탁구대 + 복숭아빛 공 + 분홍 볼터치 + 민트. 제목 Jua, 본문 Gowun Dodum. */
+:root{--bg:light-dark(#f4faff,#101a2b);--card:light-dark(#ffffff,#16243a);--ink:light-dark(#2e3a4b,#eaf2fb);--mut:light-dark(#7a8799,#a4b2c4);
+  --tbl:light-dark(#2f8fd0,#4aa8e8);--tbl2:light-dark(#e3f3fd,#1b2f4a);--rule:light-dark(#dbe8f3,#2a3d58);--ball:#ff9f45;--pink:#ff8fab;--mint:light-dark(#2fae86,#6fdcb7);--win:var(--mint);
+  --sh:0 6px 0 light-dark(#d6e9f7,#0a1322),0 10px 24px light-dark(rgba(47,143,208,.12),rgba(0,0,0,.35));--r:18px}
+body{font-family:"Gowun Dodum","Noto Sans KR",system-ui,sans-serif;background:var(--bg) radial-gradient(light-dark(#dcecf8,#1a2a42) 1.2px,transparent 1.4px) 0 0/22px 22px}
+h1,h2,h3,.tabs button,.pri,.rk,.sl .tm,.tag,dialog .dh h3,#gate h2,.pod b,.mt .h{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400}
+b,strong{font-weight:700}
+button{border-radius:999px;border:2px solid var(--rule);background:var(--card);transition:transform .15s,box-shadow .15s;font-weight:700}
+button:not(:disabled):hover{transform:translateY(-2px)}
+button:not(:disabled):active{transform:translateY(1px)}
+.pri{background:var(--tbl);border-color:var(--tbl);color:#fff;box-shadow:0 4px 0 light-dark(#1f6fa6,#2a77b0)}
+input[type=number],input[type=text],input[type=time],textarea,select{border-radius:14px;border:2px solid var(--rule);background:var(--card)}
+/* 머리 */
+.hd{background:linear-gradient(160deg,#5cc0f2,#2f8fd0 70%);border-radius:0 0 36px 36px;box-shadow:0 8px 0 light-dark(#cfe7f8,#0a1322)}
+.hd::after{display:none}
+.hd::before{width:3px;background:rgba(255,255,255,.22)}
+.brand{display:flex;align-items:center;gap:14px}
+.mslot{flex:none;width:clamp(76px,10vw,108px);height:clamp(76px,10vw,108px);display:grid;place-items:center}
+.mslot svg,.mslot img{width:100%;height:100%;object-fit:contain}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-origin:60px 100px}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.hd h1{font-size:clamp(34px,5vw,50px);letter-spacing:.02em;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.tabs{background:rgba(255,255,255,.25);border-radius:999px;padding:6px}
+.tabs button{border:0;border-radius:999px;font-size:17px;padding:0 24px;background:transparent;box-shadow:none}
+.tabs button[aria-selected=true]{background:#fff;color:var(--tbl);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.tools button{border-radius:999px;border:0!important;background:#fff;color:var(--tbl);box-shadow:0 4px 0 rgba(0,0,0,.14)}
+.tools{padding-top:14px;border-top:3px dashed rgba(255,255,255,.45);margin-top:16px}
+#bDraw{background:var(--ball)!important;border-color:#fff!important;box-shadow:0 4px 0 #d77a22}
+.tools select{border-radius:999px!important;border:2px solid rgba(255,255,255,.6)}
+.au button{border-radius:999px}.role{background:#fff;color:var(--tbl);font-family:"Jua","Noto Sans KR",sans-serif}
+/* 조 카드 */
+.grp{background:var(--card);border-radius:28px;padding:20px;box-shadow:var(--sh)}
+.grp h2{font-size:30px;color:var(--tbl)}
+.grp h2::before{content:"";width:.6em;height:.6em;border-radius:50%;background:var(--ball);box-shadow:inset -3px -3px 0 rgba(0,0,0,.12);align-self:center}
+.x{border:3px solid var(--tbl);border-radius:20px}
+.x th{background:var(--tbl);font-size:15px}
+.x td{border-color:var(--rule)}
+.x td button{border-radius:0;font-family:"Jua","Noto Sans KR",sans-serif;font-size:18px;font-weight:400}
+.x td button:hover{transform:none;background:light-dark(#fff3e6,#2a2a24)}
+.x td button.w{color:var(--mint)}.x td button.e{color:light-dark(#c3d3e2,#3c5170);font-size:22px}
+.x td.self{background:repeating-linear-gradient(135deg,var(--tbl2) 0 7px,transparent 7px 14px)}
+.st th{border-bottom:3px solid var(--rule);color:var(--mut)}
+.st td{border-bottom:2px dashed var(--rule)}
+.st tr.q td{background:light-dark(#fff4e8,#2a2620)}
+.st tr td.rk{position:relative}
+.rkb{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--tbl2);color:var(--tbl);font-size:17px}
+.st tr.q .rkb{background:var(--ball);color:#fff;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12)}
+.tag{border-radius:999px;border:0;background:var(--tbl2);color:var(--tbl);padding:2px 10px}
+.tag.q{background:var(--pink);color:#fff}
+.lot{border-radius:20px;border:3px dashed var(--pink);background:light-dark(#fff5f8,#2a1f26)}
+.empty{border-radius:28px;border:3px dashed var(--rule);background:var(--card)}
+/* 경기 순서 */
+.sch,.ko,.rules{border-top:0}
+.sch h2,.ko h2,.rules h2{color:var(--tbl);font-size:34px}
+.ph{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;font-size:20px;color:var(--pink)}
+.sl{border-top:2px dashed var(--rule);border-radius:0}
+.sl .tm{font-size:28px;color:var(--tbl)}
+.sl.nx{background:none}.sl.nx .tm{color:var(--ball)}
+.sl.nx .sm2{border-color:var(--ball);box-shadow:0 5px 0 #f3c08e;background:light-dark(#fff8f0,#2b241c)}
+.sm2{border-radius:20px;border:3px solid var(--tbl);background:var(--card);box-shadow:0 4px 0 var(--rule)}
+.sm2 .vs{font-family:"Jua","Noto Sans KR",sans-serif;font-size:18px;font-weight:400}
+.sm2.fin{border-color:var(--rule);opacity:.8;box-shadow:none}
+/* 토너먼트 */
+.ko{background:none}
+.mt{border-radius:20px;border:3px solid var(--tbl);box-shadow:var(--sh);background:var(--card)}
+.mt .h{background:var(--tbl);font-size:15px}
+.mt.bye{border-style:dashed;box-shadow:none}
+.pod div{border-radius:999px;border:0;background:var(--card);box-shadow:var(--sh);padding:10px 20px}
+.pod b{color:var(--ball);font-size:20px}
+.rules .card{border-radius:24px;background:var(--card);box-shadow:var(--sh)}
+/* 창 */
+dialog{border-radius:28px;background:var(--card)}
+dialog .dh{background:linear-gradient(160deg,#5cc0f2,#2f8fd0);border-radius:0}
+.sets input{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;font-size:30px}
+.gc{border-radius:20px;border-width:3px}.gc h4{font-family:"Jua","Noto Sans KR",sans-serif}
+.slot{border-radius:22px;border-width:3px}.slot b{font-family:"Jua","Noto Sans KR",sans-serif}
+.drum{box-shadow:inset 0 -14px 30px rgba(0,0,0,.25),0 10px 0 light-dark(#cfe7f8,#0a1322)}
+#gate h2{font-size:34px;color:var(--tbl)}
+.gbtn{border-radius:999px;box-shadow:0 4px 0 #dadce0}
+footer{text-align:center}
+@media(max-width:600px){.hd{border-radius:0 0 26px 26px}.grp{padding:14px;border-radius:22px}.brand{gap:10px}}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -378,7 +464,7 @@ function render(){
       const me=m.p1===p.id?0:1,won=r.win===me;
       return`<td><button class="${won?'w':'l'}" data-g="${g}" data-a="${p.id}" data-b="${q.id}">${r.s[me]}:${r.s[1-me]}${r.wo?'<span class="wo">기권</span>':''}</button></td>`}).join('')}</tr>`).join('');
     const pts=ps.some(p=>R.all[p.id].pw||R.all[p.id].pl2);
-    const st=R.order.map((id,i)=>{const o=R.all[id],q=i<advN()&&ps.length>1;return`<tr class="${q?'q':''}"><td class="rk">${i+1}</td><td><b>${esc(nm(id))}</b> ${q?`<span class="tag q">${R.complete?'본선 진출':'진출권'}</span>`:''}</td><td>${o.pl}</td><td>${o.w}</td><td>${o.l}</td><td><b>${o.mp}</b></td><td>${o.sw}-${o.sl}</td>${pts?`<td>${o.pw}-${o.pl2}</td>`:''}<td>${R.why[id]?`<span class="tag">${R.why[id]}</span>`:''}</td></tr>`}).join('');
+    const st=R.order.map((id,i)=>{const o=R.all[id],q=i<advN()&&ps.length>1;return`<tr class="${q?'q':''}"><td class="rk" style="font-size:inherit"><span class="rkb">${i+1}</span></td><td><b>${esc(nm(id))}</b> ${q?`<span class="tag q">${R.complete?'본선 진출':'진출권'}</span>`:''}</td><td>${o.pl}</td><td>${o.w}</td><td>${o.l}</td><td><b>${o.mp}</b></td><td>${o.sw}-${o.sl}</td>${pts?`<td>${o.pw}-${o.pl2}</td>`:''}<td>${R.why[id]?`<span class="tag">${R.why[id]}</span>`:''}</td></tr>`}).join('');
     const lots=R.lotsNeeded.map(sub=>`<div class="lot"><b>추첨 필요</b> — 규칙으로 가려지지 않는 동률입니다. 추첨 결과대로 순서를 맞춰 주세요.<ol>${sub.map((id,i)=>`<li>${esc(nm(id))}${i?`<button data-lot="${g}" data-id="${id}">▲ 위로</button>`:''}</li>`).join('')}</ol></div>`).join('');
     return`<div class="grp" ${single()?'style="grid-column:1/-1"':''}><h2>${gname(g)} <small>${R.done}/${R.total}경기${R.complete?' · 종료':' · 잠정 순위'}</small></h2>
       <div class="scroll"><table class="x" style="min-width:calc(7em + ${ps.length}*5.2em)"><thead><tr><th class="n">선수 ＼ 상대</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
@@ -639,7 +725,7 @@ function commit(){render();if(ro()||!store)return;
   store.save(cur,JSON.parse(JSON.stringify(data[cur]))).catch(e=>toast('저장하지 못했습니다: '+(e&&e.code||'권한 확인')))}
 try{const t=localStorage.getItem('tt_tab');if(t&&DIVS[t])cur=t}catch(_){}
 render();
-$('#bBak').onclick=()=>{$('#kT').value=JSON.stringify({app:'tt-league',ver:'2026-12-13 v9',data});$('#kW').textContent='';$('#dk').showModal()};
+$('#bBak').onclick=()=>{$('#kT').value=JSON.stringify({app:'tt-league',ver:'2026-12-13 v10',data});$('#kW').textContent='';$('#dk').showModal()};
 $('#kX').onclick=()=>$('#dk').close();
 $('#kC').onclick=async()=>{try{await navigator.clipboard.writeText($('#kT').value);toast('백업 데이터를 복사했습니다')}catch(_){$('#kT').select();toast('글자를 선택했습니다. 직접 복사해 주세요')}};
 $('#kL').onclick=()=>{const b=$('#kL');let o;try{o=JSON.parse($('#kT').value)}catch(_){$('#kW').textContent='백업 데이터 형식이 아닙니다.';return}
