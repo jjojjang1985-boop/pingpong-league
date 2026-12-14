@@ -194,7 +194,7 @@ input[type=number]{text-align:center;min-height:44px}
     <label class="sm">기권 <select id="wo"><option value="">없음</option><option value="0"></option><option value="1"></option></select></label>
     <div class="warn" id="warn"></div>
   </div>
-  <div class="df"><button type="button" class="del" id="mDel">결과 지우기</button><button type="button" id="mX">취소</button><button class="pri" id="mOk">저장</button></div>
+  <div class="df"><button type="button" class="del" id="mDel">결과 지우기</button><button type="button" id="mX">취소</button><button type="button" id="mLive">진행 중 저장</button><button class="pri" id="mOk">최종 저장</button></div>
 </form></dialog>
 
 <dialog id="dp"><form method="dialog" id="fp">
@@ -273,7 +273,7 @@ input[type=number]{text-align:center;min-height:44px}
   </div>
   <div class="df"><button type="button" id="mbX">닫기</button></div>
 </form></dialog>
-<footer class="band mut sm" style="padding-top:0">앱 버전 2026-12-13 v11</footer>
+<footer class="band mut sm" style="padding-top:0">앱 버전 2026-12-14 v12</footer>
 <div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;display:none;z-index:9"></div>
 
 <style>
@@ -360,6 +360,9 @@ dialog .dh{background:linear-gradient(160deg,#5cc0f2,#2f8fd0);border-radius:0}
 #gate h2{font-size:34px;color:var(--tbl)}
 .gbtn{border-radius:999px;box-shadow:0 4px 0 #dadce0}
 footer{text-align:center}
+.x td button.lv{color:var(--ball)}.x td button.lv .wo{color:var(--ball)}
+.sm2.live{border-color:var(--ball);background:light-dark(#fff6ec,#2b241c)}.sm2.live .vs,.sm2.live .vs small{color:var(--ball)}
+#mLive{border-color:var(--ball);color:var(--ball)}
 [hidden]{display:none!important}
 label.sm{white-space:nowrap}
 .mimg{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12))}
@@ -398,14 +401,17 @@ const rname=n=>n===2?'결승':n+'강';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---- 경기 결과 해석 ---- */
+const gDone=x=>{const hi=Math.max(x[0],x[1]),lo=Math.min(x[0],x[1]);return hi>=11&&hi-lo>=2};
+// 진행 중 경기 요약: 세트 + 현재 게임 점수 (rec는 보는 쪽 기준으로 돌려 둔 것)
+function liveTxt(rec){const g=rec.g||[],last=g[g.length-1],cur=last&&!gDone(last)?last:null;return{s:rec.s||[0,0],cur:cur?`${cur[0]}:${cur[1]}`:''}}
 function res(m,bo){
-  if(!m)return null;const n=need(bo);
+  if(!m||m.live)return null;const n=need(bo);
   if(m.wo!=null&&m.wo!==''){const lose=+m.wo,win=1-lose,s=[0,0],p=[0,0];s[win]=n;p[win]=11*n;return{s,p,win,wo:true}}
   const s=m.s;if(!s||s[0]==null||s[1]==null||s[0]===s[1])return null;
   let p=null;if(m.g&&m.g.length&&m.g.length===s[0]+s[1]){p=[0,0];for(const g of m.g){p[0]+=g[0];p[1]+=g[1]}}
   return{s:[s[0],s[1]],p,win:s[0]>s[1]?0:1,wo:false};
 }
-function orient(m,first){if(!m)return null;const f=m.p1===first;return{s:m.s&&(f?m.s:[m.s[1],m.s[0]]),g:(m.g||[]).map(x=>f?x:[x[1],x[0]]),wo:m.wo==null?null:(f?m.wo:1-m.wo)}}
+function orient(m,first){if(!m)return null;const f=m.p1===first;return{s:m.s&&(f?m.s:[m.s[1],m.s[0]]),g:(m.g||[]).map(x=>f?x:[x[1],x[0]]),wo:m.wo==null?null:(f?m.wo:1-m.wo),live:!!m.live}}
 function stats(ids,ms,bo){
   const S={};ids.forEach(i=>S[i]={pl:0,w:0,l:0,mp:0,sw:0,sl:0,pw:0,pl2:0,pc:true});
   for(const m of ms){if(!S[m.p1]||!S[m.p2])continue;const r=res(m,bo);if(!r)continue;
@@ -475,6 +481,7 @@ function render(){
     const head=ps.map(p=>`<th title="${esc(p.name)}"><span class="hn">${esc(p.name)}</span></th>`).join('');
     const rows=ps.map(p=>`<tr><td class="n">${esc(p.name)}</td>${ps.map(q=>{
       if(q.id===p.id)return'<td class="self"></td>';const m=d.m[key(p.id,q.id)],r=res(m,d.bestOf);
+      if(m&&m.live){const L=liveTxt(orient(m,p.id));return`<td><button class="lv" data-g="${g}" data-a="${p.id}" data-b="${q.id}" ${ro()?'disabled':''}>${L.s[0]}:${L.s[1]}<span class="wo">진행 중${L.cur?' '+L.cur:''}</span></button></td>`}
       if(!r)return ro()?'<td></td>':`<td><button class="e" data-g="${g}" data-a="${p.id}" data-b="${q.id}" aria-label="${esc(p.name)} 대 ${esc(q.name)} 입력">+</button></td>`;
       const me=m.p1===p.id?0:1,won=r.win===me;
       return`<td><button class="${won?'w':'l'}" data-g="${g}" data-a="${p.id}" data-b="${q.id}">${r.s[me]}:${r.s[1-me]}${r.wo?'<span class="wo">기권</span>':''}</button></td>`}).join('')}</tr>`).join('');
@@ -489,10 +496,10 @@ function render(){
 function card(k,title,p,seedLbl){
   const d=D();
   if(p[0].bye||p[1].bye){const x=p[0].bye?p[1]:p[0];return`<div class="mt bye"><div class="h"><span>${title}</span><span>부전승</span></div><div class="r ${x.id?'w':'tbd'}"><span>${x.id?esc(nm(x.id)):x.label}${x.id?`<span class="sd">${x.label}</span>`:''}</span><b></b></div><div class="r tbd"><span>— 부전승</span><b></b></div></div>`}
-  const ok=p[0].id&&p[1].id,rec=koRec(k,p),r=ok?res(rec,d.bestOf):null;
-  const row=i=>{const x=p[i],w=r&&r.win===i;const sd=r&&rec.g&&rec.g.length?rec.g.map(g=>g[i]).join(' '):'';
-    return`<div class="r ${x.id?'':'tbd'} ${w?'w':''}"><span>${x.id?esc(nm(x.id)):x.label}${x.id&&seedLbl?`<span class="sd">${x.label}</span>`:''}${sd?`<span class="sd">${sd}</span>`:''}</span><b>${r?r.s[i]:''}${r&&r.wo&&!w?' 기권':''}</b></div>`};
-  return`<button class="mt" data-ko="${k}" ${ok&&!ro()?'':'disabled'}><div class="h"><span>${title}</span><span>${ok?(r?'수정':'결과 입력'):'대기'}</span></div>${row(0)}${row(1)}</button>`;
+  const ok=p[0].id&&p[1].id,rec=koRec(k,p),r=ok?res(rec,d.bestOf):null,lv=rec&&rec.live;
+  const row=i=>{const x=p[i],w=r&&r.win===i;const sd=(r||lv)&&rec.g&&rec.g.length?rec.g.map(g=>g[i]).join(' '):'';
+    return`<div class="r ${x.id?'':'tbd'} ${w?'w':''}"><span>${x.id?esc(nm(x.id)):x.label}${x.id&&seedLbl?`<span class="sd">${x.label}</span>`:''}${sd?`<span class="sd">${sd}</span>`:''}</span><b>${r?r.s[i]:lv?rec.s[i]:''}${r&&r.wo&&!w?' 기권':''}</b></div>`};
+  return`<button class="mt" data-ko="${k}" ${ok&&!ro()?'':'disabled'}><div class="h"><span>${title}</span><span>${ok?(r?'수정':lv?'진행 중':'결과 입력'):'대기'}</span></div>${row(0)}${row(1)}</button>`;
 }
 /* ---- 경기 일정 ---- */
 let leftOnly=false;
@@ -536,9 +543,10 @@ function renderSched(){
     if(phT!==lastPh){h+=`<h3 class="ph">${phT}</h3>`;lastPh=phT}
     h+=`<div class="sl ${i===nx?'nx':''}"><div class="tm">${i+1}<small>${i===nx?'다음 경기':'번째'}</small></div><div class="ms">${s.ms.map((m,t)=>{
       if(leftOnly&&fin(m))return'';
-      if(m.kind==='g'){const r=res(d.m[key(m.a,m.b)],d.bestOf),o=r&&d.m[key(m.a,m.b)].p1===m.a?0:1,sa=r?r.s[o]:'',sb=r?r.s[1-o]:'',wa=r&&r.win===o;
+      if(m.kind==='g'){const mm=d.m[key(m.a,m.b)];if(mm&&mm.live){const L=liveTxt(orient(mm,m.a));return`<button class="sm2 live" data-sg="${m.g}" data-a="${m.a}" data-b="${m.b}" ${ro()?'disabled':''}><b>${esc(nm(m.a))}</b><span class="vs">${L.s[0]}:${L.s[1]}<small>진행 중${L.cur?' '+L.cur:''}</small></span><b>${esc(nm(m.b))}</b></button>`}const r=res(mm,d.bestOf),o=r&&d.m[key(m.a,m.b)].p1===m.a?0:1,sa=r?r.s[o]:'',sb=r?r.s[1-o]:'',wa=r&&r.win===o;
         return`<button class="sm2 ${r?'fin':''}" data-sg="${m.g}" data-a="${m.a}" data-b="${m.b}" ${ro()?'disabled':''}><b class="${r&&wa?'w':''}">${esc(nm(m.a))}</b><span class="vs">${r?`${sa}:${sb}`:'vs'}<small>${single()?'리그':m.g+'조'}</small></span><b class="${r&&!wa?'w':''}">${esc(nm(m.b))}</b></button>`}
-      const ok=m.p[0].id&&m.p[1].id,r=ok?res(koRec(m.k,m.p),d.bestOf):null,nmP=x=>x.id?esc(nm(x.id)):esc(x.label);
+      const ok=m.p[0].id&&m.p[1].id,kr=ok?koRec(m.k,m.p):null,r=ok?res(kr,d.bestOf):null,nmP=x=>x.id?esc(nm(x.id)):esc(x.label);
+      if(kr&&kr.live){const L=liveTxt(kr);return`<button class="sm2 live" data-ko="${m.k}" ${ro()?'disabled':''}><b>${nmP(m.p[0])}</b><span class="vs">${L.s[0]}:${L.s[1]}<small>${m.t} · 진행 중${L.cur?' '+L.cur:''}</small></span><b>${nmP(m.p[1])}</b></button>`}
       return`<button class="sm2 ${r?'fin':''}" data-ko="${m.k}" ${ok&&!ro()?'':'disabled'}><b class="${ok?(r&&r.win===0?'w':''):'tbd'}">${nmP(m.p[0])}</b><span class="vs">${r?`${r.s[0]}:${r.s[1]}`:'vs'}<small>${m.t}</small></span><b class="${ok?(r&&r.win===1?'w':''):'tbd'}">${nmP(m.p[1])}</b></button>`}).join('')}</div></div>`});
   $('#sched').innerHTML=h||'<p class="mut">남은 경기가 없습니다.</p>'}
 const setSc=(k,v)=>{if(ro())return;const d=D();d.sched={...scOf(d),[k]:v};commit()};
@@ -576,14 +584,21 @@ function readGames(){const g=[];document.querySelectorAll('#games .gm').forEach(
 function check(fromGame){
   const bo=D().bestOf,n=need(bo),g=readGames(),w=[];
   if($('#wo').value!==''){$('#warn').textContent='기권 경기: 승자가 '+n+':0으로 기록됩니다.';return}
-  g.forEach((x,i)=>{const hi=Math.max(...x),lo=Math.min(...x);if(hi<11||(hi===11&&hi-lo<2)||(hi>11&&hi-lo!==2))w.push(`${i+1}게임 점수 확인(11점 선승, 듀스 시 2점 차)`)});
-  if(fromGame&&g.length){let a=0,b=0;g.forEach(x=>x[0]>x[1]?a++:b++);$('#sA').value=a;$('#sB').value=b}
+  let info='';
+  g.forEach((x,i)=>{const last=i===g.length-1;
+    if(!gDone(x)){if(last)info=`${i+1}게임 진행 중 (${x[0]}:${x[1]}) · 경기가 안 끝났으면 '진행 중 저장'을 누르세요`;else w.push(`${i+1}게임 점수 확인(11점 선승, 듀스 시 2점 차)`)}
+    else{const hi=Math.max(...x),lo=Math.min(...x);if(hi>11&&hi-lo!==2)w.push(`${i+1}게임 점수 확인(듀스 후에는 2점 차)`)}});
+  if(fromGame&&g.length){let a=0,b=0;g.forEach(x=>{if(gDone(x))x[0]>x[1]?a++:b++});$('#sA').value=a;$('#sB').value=b}
   const a=+$('#sA').value,b=+$('#sB').value;
-  if($('#sA').value!==''&&$('#sB').value!==''&&Math.max(a,b)!==n)w.push(`${bo}판 ${n}선승: 승자는 ${n}세트를 따야 합니다`);
-  $('#warn').textContent=w.join(' · ');
+  if(!info&&$('#sA').value!==''&&$('#sB').value!==''&&Math.max(a,b)!==n)w.push(`${bo}판 ${n}선승: 끝난 경기라면 승자가 ${n}세트를 따야 합니다`);
+  $('#warn').textContent=[...w,info].filter(Boolean).join(' · ');
 }
 $('#games').addEventListener('input',()=>check(true));$('#sA').oninput=$('#sB').oninput=$('#wo').onchange=()=>check();
 $('#mX').onclick=()=>$('#dm').close();
+$('#mLive').onclick=()=>{if($('#wo').value!==''){$('#warn').textContent='기권 경기는 최종 저장을 눌러 주세요.';return}
+  const g=readGames(),sa=$('#sA').value,sb=$('#sB').value;
+  if(!g.length&&sa===''&&sb===''){$('#warn').textContent='지금까지의 게임 점수(예: 5:1)를 입력하세요.';return}
+  edit.save({live:true,s:[+sa||0,+sb||0],g,wo:null});$('#dm').close();commit();toast('진행 중 점수를 저장했습니다')};
 $('#mDel').onclick=()=>{edit.clear();$('#dm').close();commit()};
 $('#fm').addEventListener('submit',e=>{e.preventDefault();
   const wo=$('#wo').value,sa=$('#sA').value,sb=$('#sB').value;
@@ -740,7 +755,7 @@ function commit(){render();if(ro()||!store)return;
   store.save(cur,JSON.parse(JSON.stringify(data[cur]))).catch(e=>toast('저장하지 못했습니다: '+(e&&e.code||'권한 확인')))}
 try{const t=localStorage.getItem('tt_tab');if(t&&DIVS[t])cur=t}catch(_){}
 render();
-$('#bBak').onclick=()=>{$('#kT').value=JSON.stringify({app:'tt-league',ver:'2026-12-13 v11',data});$('#kW').textContent='';$('#dk').showModal()};
+$('#bBak').onclick=()=>{$('#kT').value=JSON.stringify({app:'tt-league',ver:'2026-12-14 v12',data});$('#kW').textContent='';$('#dk').showModal()};
 $('#kX').onclick=()=>$('#dk').close();
 $('#kC').onclick=async()=>{try{await navigator.clipboard.writeText($('#kT').value);toast('백업 데이터를 복사했습니다')}catch(_){$('#kT').select();toast('글자를 선택했습니다. 직접 복사해 주세요')}};
 $('#kL').onclick=()=>{const b=$('#kL');let o;try{o=JSON.parse($('#kT').value)}catch(_){$('#kW').textContent='백업 데이터 형식이 아닙니다.';return}
