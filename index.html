@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <header class="hd band"><div class="wrap">
   <div class="brand"><span class="mslot"><img src="mascot.webp" alt="" class="mimg" width="360" height="388"></span><div><h1>탁구 리그 기록</h1><p>조별리그 또는 전체 리그 → 본선 토너먼트</p></div></div>
   <div style="display:grid;gap:10px;justify-items:end"><div id="auth" class="sm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end"></div><div class="tabs" role="tablist"><button role="tab" data-d="men" aria-selected="true">남자부</button><button role="tab" data-d="women" aria-selected="false">여자부</button></div></div>
-</div><div class="wrap tools app-only"><button id="bDraw" style="background:var(--ball);border-color:var(--ball);font-weight:700">조 추첨</button><button id="bPlayers">선수 등록·수정</button><button id="bCopy">결과 복사</button><button id="bBak">백업·불러오기</button><label class="sm" style="display:flex;align-items:center;gap:8px">대회 방식 <select id="fmt" style="min-height:40px;border-radius:8px;font-size:16px"><option value="groups">조별리그 → 각 조 2위</option><option value="single">전체 리그 → 상위 4명</option></select></label><label class="sm" style="display:flex;align-items:center;gap:8px">경기 방식 <select id="bestOf" style="min-height:40px;border-radius:8px;font-size:16px"><option value="3">3판 2선승</option><option value="5">5판 3선승</option><option value="7">7판 4선승</option></select></label><span id="sync"></span></div></header>
+</div><div class="wrap tools app-only"><button id="bDraw" style="background:var(--ball);border-color:var(--ball);font-weight:700">조 추첨</button><button id="bPlayers">선수 등록·수정</button><button id="bCopy">결과 복사</button><button id="bView">학생용 링크</button><button id="bBak">백업·불러오기</button><label class="sm" style="display:flex;align-items:center;gap:8px">대회 방식 <select id="fmt" style="min-height:40px;border-radius:8px;font-size:16px"><option value="groups">조별리그 → 각 조 2위</option><option value="single">전체 리그 → 상위 4명</option></select></label><label class="sm" style="display:flex;align-items:center;gap:8px">경기 방식 <select id="bestOf" style="min-height:40px;border-radius:8px;font-size:16px"><option value="3">3판 2선승</option><option value="5">5판 3선승</option><option value="7">7판 4선승</option></select></label><span id="sync"></span></div></header>
 
 <style>
 .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px}
@@ -273,7 +273,7 @@ input[type=number]{text-align:center;min-height:44px}
   </div>
   <div class="df"><button type="button" id="mbX">닫기</button></div>
 </form></dialog>
-<footer class="band mut sm" style="padding-top:0">앱 버전 2026-12-14 v12</footer>
+<footer class="band mut sm" style="padding-top:0">앱 버전 2026-12-15 v13</footer>
 <div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;display:none;z-index:9"></div>
 
 <style>
@@ -360,6 +360,7 @@ dialog .dh{background:linear-gradient(160deg,#5cc0f2,#2f8fd0);border-radius:0}
 #gate h2{font-size:34px;color:var(--tbl)}
 .gbtn{border-radius:999px;box-shadow:0 4px 0 #dadce0}
 footer{text-align:center}
+.viewmode .tools{display:none!important}.viewmode #sync{display:none}
 .x td button.lv{color:var(--ball)}.x td button.lv .wo{color:var(--ball)}
 .sm2.live{border-color:var(--ball);background:light-dark(#fff6ec,#2b241c)}.sm2.live .vs,.sm2.live .vs small{color:var(--ball)}
 #mLive{border-color:var(--ball);color:var(--ball)}
@@ -470,7 +471,7 @@ function bracket(){
 
 /* ---- 화면 ---- */
 function render(){
-  const d=D();$('#bestOf').value=d.bestOf;$('#fmt').value=d.format;$('#bDraw').hidden=single()||ro();$('#bPlayers').hidden=ro();$('#bBak').hidden=ro();$('#fmt').disabled=$('#bestOf').disabled=$('#third').disabled=ro();$('#third').checked=!!d.third;
+  const d=D();$('#bestOf').value=d.bestOf;$('#fmt').value=d.format;$('#bDraw').hidden=single()||ro();$('#bPlayers').hidden=ro();$('#bView').hidden=ro();$('#bBak').hidden=ro();$('#fmt').disabled=$('#bestOf').disabled=$('#third').disabled=ro();$('#third').checked=!!d.third;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.d===cur));
   $('#sync').textContent=mode!=='db'?'불러오는 중…':ro()?'보기 전용 · 실시간 반영':'● 실시간 저장 · 모든 기기에 반영';
   if(!GS().some(g=>d.groups[g].length)&&ro()){$('#groups').innerHTML=`<div class="empty" style="grid-column:1/-1"><img src="welcome.webp" alt="" class="eimg"><h2 style="font-size:26px">${DIVS[cur]} 대진이 아직 없습니다</h2></div>`;$('#ko').innerHTML='';$('#koT').textContent='본선 토너먼트';$('#koD').textContent='';$('#sched').innerHTML='<p class="mut">선수를 등록하면 일정이 만들어집니다.</p>';return}
@@ -487,7 +488,7 @@ function render(){
       return`<td><button class="${won?'w':'l'}" data-g="${g}" data-a="${p.id}" data-b="${q.id}">${r.s[me]}:${r.s[1-me]}${r.wo?'<span class="wo">기권</span>':''}</button></td>`}).join('')}</tr>`).join('');
     const pts=ps.some(p=>R.all[p.id].pw||R.all[p.id].pl2);
     const st=R.order.map((id,i)=>{const o=R.all[id],q=i<advN()&&ps.length>1;return`<tr class="${q?'q':''}"><td class="rk" style="font-size:inherit"><span class="rkb">${i+1}</span></td><td><b>${esc(nm(id))}</b> ${q?`<span class="tag q">${R.complete?'본선 진출':'진출권'}</span>`:''}</td><td>${o.pl}</td><td>${o.w}</td><td>${o.l}</td><td><b>${o.mp}</b></td><td>${o.sw}-${o.sl}</td>${pts?`<td>${o.pw}-${o.pl2}</td>`:''}<td>${R.why[id]?`<span class="tag">${R.why[id]}</span>`:''}</td></tr>`}).join('');
-    const lots=R.lotsNeeded.map(sub=>`<div class="lot"><b>추첨 필요</b> — 규칙으로 가려지지 않는 동률입니다. 추첨 결과대로 순서를 맞춰 주세요.<ol>${sub.map((id,i)=>`<li>${esc(nm(id))}${i?`<button data-lot="${g}" data-id="${id}">▲ 위로</button>`:''}</li>`).join('')}</ol></div>`).join('');
+    const lots=R.lotsNeeded.map(sub=>`<div class="lot"><b>추첨 필요</b> — 규칙으로 가려지지 않는 동률입니다. ${ro()?'추첨으로 순위를 정합니다.':'추첨 결과대로 순서를 맞춰 주세요.'}<ol>${sub.map((id,i)=>`<li>${esc(nm(id))}${i&&!ro()?`<button data-lot="${g}" data-id="${id}">▲ 위로</button>`:''}</li>`).join('')}</ol></div>`).join('');
     return`<div class="grp" ${single()?'style="grid-column:1/-1"':''}><h2>${gname(g)} <small>${R.done}/${R.total}경기${R.complete?' · 종료':' · 잠정 순위'}</small></h2>
       <div class="scroll"><table class="x" style="min-width:calc(7em + ${ps.length}*5.2em)"><thead><tr><th class="n">선수 ＼ 상대</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
       <div class="scroll"><table class="st"><thead><tr><th style="text-align:center">순위</th><th>선수</th><th>경기</th><th>승</th><th>패</th><th>승점</th><th>세트</th>${pts?'<th>점수</th>':''}<th>결정</th></tr></thead><tbody>${st}</tbody></table></div>${lots}</div>`}).join('');
@@ -740,6 +741,7 @@ $('#fmt').onchange=e=>{const d=D(),f=e.target.value;if(f===d.format)return;
   else{d.format='groups';d.ko={};commit();toast(D().groups.A.length?'조별리그로 바꿨습니다. 조 추첨이나 선수 등록으로 조를 나눠 주세요.':'조별리그로 바꿨습니다.')}};
 $('#third').onchange=e=>{D().third=e.target.checked;commit()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;cur=b.dataset.d;try{localStorage.setItem('tt_tab',cur)}catch(_){}render()};
+$('#bView').onclick=async()=>{const u=location.origin+location.pathname+'?view';try{await navigator.clipboard.writeText(u);toast('학생용 링크를 복사했습니다: '+u)}catch(_){toast(u)}};
 $('#bCopy').onclick=async()=>{const d=D();let t=`[${DIVS[cur]}]\n`;for(const g of GS()){const R=rankGroup(g);t+=`${gname(g)}${R.complete?'':' (잠정)'}\n`+R.order.map((id,i)=>{const o=R.all[id];return` ${i+1}. ${nm(id)}  ${o.w}승 ${o.l}패  승점 ${o.mp}  세트 ${o.sw}-${o.sl}${R.why[id]?'  ('+R.why[id]+')':''}`}).join('\n')+'\n'}
   const B=bracket();B.rounds.forEach((ms,r)=>ms.forEach((p,i)=>{if(p[0].bye||p[1].bye||!p[0].id||!p[1].id)return;const x=res(koRec(`r${r}m${i}`,p),d.bestOf);if(x)t+=`${r===B.R-1?'결승':rname(B.P>>r)+' '+(i+1)}: ${nm(p[0].id)} ${x.s[0]}:${x.s[1]} ${nm(p[1].id)}\n`}));
   if(B.third&&B.third[0].id&&B.third[1].id){const x=res(koRec('third',B.third),d.bestOf);if(x)t+=`3·4위전: ${nm(B.third[0].id)} ${x.s[0]}:${x.s[1]} ${nm(B.third[1].id)}\n`}
@@ -755,7 +757,7 @@ function commit(){render();if(ro()||!store)return;
   store.save(cur,JSON.parse(JSON.stringify(data[cur]))).catch(e=>toast('저장하지 못했습니다: '+(e&&e.code||'권한 확인')))}
 try{const t=localStorage.getItem('tt_tab');if(t&&DIVS[t])cur=t}catch(_){}
 render();
-$('#bBak').onclick=()=>{$('#kT').value=JSON.stringify({app:'tt-league',ver:'2026-12-14 v12',data});$('#kW').textContent='';$('#dk').showModal()};
+$('#bBak').onclick=()=>{$('#kT').value=JSON.stringify({app:'tt-league',ver:'2026-12-15 v13',data});$('#kW').textContent='';$('#dk').showModal()};
 $('#kX').onclick=()=>$('#dk').close();
 $('#kC').onclick=async()=>{try{await navigator.clipboard.writeText($('#kT').value);toast('백업 데이터를 복사했습니다')}catch(_){$('#kT').select();toast('글자를 선택했습니다. 직접 복사해 주세요')}};
 $('#kL').onclick=()=>{const b=$('#kL');let o;try{o=JSON.parse($('#kT').value)}catch(_){$('#kW').textContent='백업 데이터 형식이 아닙니다.';return}
@@ -770,6 +772,12 @@ window.TT={
   setStore(s){store=s},
   apply(k,x){data[k]=norm(x);mode='db';if(!document.querySelector('dialog[open]'))render()},
   setRole(r){role=r;render()},
+  dataOf:k=>data[k],
+  pubData(x){const c=JSON.parse(JSON.stringify(norm(x)));const mk=n=>{const a=[...String(n||'').trim()];return a.length<=1?a.join(''):a.length===2?a[0]+'*':a[0]+'*'.repeat(a.length-2)+a[a.length-1]};
+    const all=[];for(const g in c.groups){c.groups[g]=c.groups[g].map(p=>{const o={id:p.id,name:mk(p.name),club:''};all.push(o);return o})}
+    const cnt={};all.forEach(o=>cnt[o.name]=(cnt[o.name]||0)+1);const seen={};all.forEach(o=>{if(cnt[o.name]>1){seen[o.name]=(seen[o.name]||0)+1;o.name+=`(${seen[o.name]})`}});return c},
+  setView(){document.body.classList.add('viewmode');role='public';$('#auth').innerHTML='<span class="role">학생용 보기</span>';
+    document.querySelector('.brand p').textContent='순위와 경기 결과 · 이름 일부는 가려서 보여 줘요'},
   setUser(email,r){const a=$('#auth');if(!email){a.innerHTML=`<span class="au"><button type="button" id="aIn">${G} 로그인</button></span>`;$('#aIn').onclick=()=>TT.login();return}
     a.innerHTML=`<span>${esc(email)}</span>${r?`<span class="role">${RN[r]||r}</span>`:''}<span class="au">${r==='admin'?'<button type="button" id="aMb">멤버 관리</button> ':''}<button type="button" id="aOut">로그아웃</button></span>`;
     $('#aOut').onclick=()=>TT.logout();if($('#aMb'))$('#aMb').onclick=openMembers},
@@ -802,10 +810,13 @@ const [{initializeApp},A,F]=await Promise.all([import(U+'firebase-app.js'),impor
 const app=initializeApp(C.firebase),auth=A.getAuth(app),fs=F.getFirestore(app);
 const OWNER=String(C.ownerEmail||'').trim().toLowerCase();
 let subs=[];const stop=()=>{subs.forEach(f=>f());subs=[]};
+const VIEW=new URLSearchParams(location.search).has('view');
+let canEdit=false;const pubDone={};
+const pubSave=(k,obj)=>F.setDoc(F.doc(fs,'public',k),{json:JSON.stringify(TT.pubData(obj)),updatedAt:F.serverTimestamp()}).catch(e=>console.warn('public save',e.code));
 const pubRead=async()=>{try{const s=await F.getDoc(F.doc(fs,'config','settings'));return s.exists()&&s.data().publicRead===true}catch(_){return false}};
-const subscribe=()=>{stop();for(const k of ['men','women'])subs.push(F.onSnapshot(F.doc(fs,'divisions',k),s=>{let x=null;if(s.exists()){try{x=JSON.parse(s.data().json)}catch(_){}}TT.apply(k,x)},
+const subscribe=()=>{stop();for(const k of ['men','women'])subs.push(F.onSnapshot(F.doc(fs,'divisions',k),s=>{let x=null;if(s.exists()){try{x=JSON.parse(s.data().json)}catch(_){}}TT.apply(k,x);if(canEdit&&!pubDone[k]&&!s.metadata.fromCache){pubDone[k]=1;pubSave(k,TT.dataOf(k))}},
   e=>{stop();TT.gate('기록을 불러올 수 없습니다','이 계정에 보기 권한이 없거나 연결이 끊겼습니다. ('+e.code+')',!auth.currentUser)}))};
-TT.setStore({save:(k,obj)=>F.setDoc(F.doc(fs,'divisions',k),{json:JSON.stringify(obj),updatedAt:F.serverTimestamp(),by:auth.currentUser?.email||''})});
+TT.setStore({save:(k,obj)=>{pubSave(k,obj);return F.setDoc(F.doc(fs,'divisions',k),{json:JSON.stringify(obj),updatedAt:F.serverTimestamp(),by:auth.currentUser?.email||''})}});
 TT.login=async()=>{const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await A.signInWithPopup(auth,p)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))await A.signInWithRedirect(auth,p);else if(e.code!=='auth/popup-closed-by-user')TT.toast('로그인 실패: '+e.code)}};
 TT.logout=()=>A.signOut(auth);
@@ -815,6 +826,10 @@ TT.members={
   remove:em=>F.deleteDoc(F.doc(fs,'members',em)),
   setPublic:b=>F.setDoc(F.doc(fs,'config','settings'),{publicRead:!!b},{merge:true})
 };
+if(VIEW){TT.setView();TT.ungate();
+  for(const k of ['men','women'])F.onSnapshot(F.doc(fs,'public',k),s=>{let x=null;if(s.exists()){try{x=JSON.parse(s.data().json)}catch(_){}}TT.apply(k,x)},
+    e=>TT.gate('결과를 불러오지 못했어요','잠시 후 다시 열어 주세요. ('+e.code+')'));
+}else{
 A.getRedirectResult(auth).catch(e=>TT.toast('로그인 실패: '+e.code));
 A.onAuthStateChanged(auth,async u=>{stop();
   if(!u){TT.setUser(null);if(await pubRead()){TT.setRole('public');TT.ungate();subscribe()}else TT.gate('로그인이 필요합니다','대회 기록은 등록된 Google 계정으로만 볼 수 있습니다.',true);return}
@@ -823,7 +838,8 @@ A.onAuthStateChanged(auth,async u=>{stop();
   if(!r&&await pubRead())r='public';
   TT.setUser(u.email,r);
   if(!r){TT.gate('아직 권한이 없습니다',u.email+' 계정은 등록되지 않았습니다. 관리자에게 이 이메일을 멤버로 추가해 달라고 요청하세요.');return}
-  TT.setRole(r);TT.ungate();subscribe()});
+  canEdit=(r==='admin'||r==='editor');TT.setRole(r);TT.ungate();subscribe()});
+}
 }catch(e){TT.gate('Firebase에 연결하지 못했습니다',String(e&&e.message||e))}
 }
 </script>

@@ -24,6 +24,16 @@ service cloud.firestore {
         && request.resource.data.json.size() < 900000;
     }
 
+    // 학생용 보기: 이름을 가린 결과만 누구나 읽기, 쓰기는 입력 권한자만
+    match /public/{div} {
+      allow read: if true;
+      allow write: if isEditor()
+        && div in ['men', 'women']
+        && request.resource.data.keys().hasOnly(['json', 'updatedAt'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 900000;
+    }
+
     // 멤버 목록: 관리자만 보고 고칠 수 있고, 본인은 자기 권한만 확인할 수 있음
     match /members/{email} {
       allow read: if isAdmin() || (signedIn() && me() == email);
